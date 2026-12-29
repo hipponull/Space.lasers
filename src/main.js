@@ -119,6 +119,7 @@ function updateMobs(dt){
     e.cool-=dt;e.hit-=dt;e.chill=Math.max(0,e.chill-dt*.12);
     if(e.burn>0){e.burn-=dt;if(Math.random()<dt*14)puff(e.x+(Math.random()-.5)*e.r,.5+Math.random()*m.h*.5,e.z+(Math.random()-.5)*e.r,0,1.8,0,Math.random()<.5?0xff8a20:0xffd040,.8,.35,.6);hurtMob(e,e.burnD*dt,0,true);if(e.hp<=0)return;}
     var slow=1-.55*Math.min(1,e.chill);
+    if(d.grow&&e.stun<=0)growMob(e,dt*slow);
     if(e.stun>0)e.stun-=dt;
     else{
       var mimic=e.t==='mimic'&&!e.aggro;
@@ -126,13 +127,13 @@ function updateMobs(dt){
       if(e.aggro&&dist>30&&!d.boss)e.aggro=false;
       var reach=e.r+1.2,shooter=d.shoot&&vis&&dist<13;
       if(e.aggro&&(vis||dist<14))fight=true;
-      if((d.brood||e.t==='pod')&&e.aggro&&(vis||!d.still)){e.brood-=dt*slow;if(e.brood<=0&&e.kids<(d.boss?4:3)&&ents.length<34){e.brood=d.boss?7:5.5;e.kids++;var kid=spawn(d.brood||'skitter',e.x,e.z,-1);kid.mum=e;kid.hp=kid.max*=.6;var ka=Math.atan2(dx,dz)+(Math.random()-.5);moveBy(kid,Math.sin(ka)*(e.r+.9),Math.cos(ka)*(e.r+.9),.5);burst(kid.x,.6,kid.z,0xffd890,12,4);SFX.hatch();}}
+      if((d.brood||e.t==='pod')&&e.aggro&&(vis||!d.still)){e.brood-=dt*slow;if(e.brood<=0&&e.kids<(d.boss?4:3)&&ents.length<34){e.brood=d.boss?7:5.5;e.kids++;var kid=spawn(d.brood||'skitter',e.x,e.z,-1);kid.mum=e;if(!kid.d.grow)kid.hp=kid.max*=.6;var ka=Math.atan2(dx,dz)+(Math.random()-.5);moveBy(kid,Math.sin(ka)*(e.r+.9),Math.cos(ka)*(e.r+.9),.5);burst(kid.x,.6,kid.z,0xffd890,12,4);SFX.hatch();}}
       if(e.wind>0){
         e.wind-=dt*slow;
         if(e.wind<=0){
           e.strike=.25;e.cool=d.boss?1.25:shooter&&dist>reach?1.6:1.2;
-          if(d.boss&&dist<reach+.6){boom(e.x-Math.sin(e.yaw)*1.2,e.z-Math.cos(e.yaw)*1.2,2.2,d.shot);hurtHero(d.dmg,d.n);}
-          else if(shooter&&dist>reach)mobShoot(e);else if(!d.still&&dist<reach+.45&&(d.fly||P.y<1.3))hurtHero(d.dmg,d.n);
+          if(d.boss&&dist<reach+.6){boom(e.x-Math.sin(e.yaw)*1.2,e.z-Math.cos(e.yaw)*1.2,2.2,d.shot);hurtHero(d.dmg*e.pow,d.n);}
+          else if(shooter&&dist>reach)mobShoot(e);else if(!d.still&&dist<reach+.45&&(d.fly||P.y<1.3))hurtHero(d.dmg*(e.pow||1),d.n);
         }
       }else if(e.aggro&&!d.still){
         if(e.cool<=0&&(dist<reach||(shooter&&dist<11.5)))e.wind=d.boss?.65:.55;
@@ -143,7 +144,7 @@ function updateMobs(dt){
             [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(s){var v=F[cz+s[1]]&&F[cz+s[1]][cx+s[0]];if(v<best){best=v;tx=mid(cx+s[0]);tz=mid(cz+s[1]);}});}
           /* spread out instead of queueing in one spot */
           var px=0,pz=0;ents.forEach(function(o){if(o===e||o.d.still)return;var ox=e.x-o.x,oz=e.z-o.z,od=Math.hypot(ox,oz),want=e.r+o.r;if(od<want&&od>.01){px+=ox/od*(want-od);pz+=oz/od*(want-od);}});
-          var mx=tx-e.x,mz=tz-e.z,md=Math.hypot(mx,mz)||1,sp=d.spd*slow*dt,wob=e.t==='skitter'||e.t==='mini'?Math.sin(e.ph*5)*.5:0,r0=Math.min(e.r*.8,1);
+          var mx=tx-e.x,mz=tz-e.z,md=Math.hypot(mx,mz)||1,sp=d.spd*(e.quick||1)*slow*dt,wob=e.t==='skitter'||e.t==='mini'?Math.sin(e.ph*5)*.5:0,r0=d.grow?.4:Math.min(e.r*.8,1);
           moveBy(e,(mx/md+mz/md*wob)*sp+px*dt*4,(mz/md-mx/md*wob)*sp+pz*dt*4,r0);e.yaw=Math.atan2(-mx,-mz);
         }else if(shooter&&!d.boss){var so=Math.sin(e.ph*.6+e.i)*d.spd*.5*dt;moveBy(e,dz/dist*so,-dx/dist*so,.6);}
         if(vis&&dist<14)e.yaw=Math.atan2(-dx,-dz);
@@ -168,7 +169,7 @@ function mobShoot(e){
   SFX.spit();
   fan.forEach(function(s){
     var g=new THREE.Group(),c=e.d.shot,big=e.d.boss?.28:.2;ball(big,c,0,0,0,g,true);ball(big*.6,0xffffff,0,0,-.05,g,true);glow(c,big*6.5,0,0,0,g);g.position.set(e.x,1.2,e.z);world.add(g);
-    shots.push({g:g,x:e.x,z:e.z,ox:0,oz:0,y:1.2+(e.y||0),ty:1.2+P.y,age:0,dir:a+s,v:v,life:1.9,dmg:e.d.dmg*(e.d.boss?.75:1),mine:false,from:e.d.n,col:c});});
+    shots.push({g:g,x:e.x,z:e.z,ox:0,oz:0,y:1.2+(e.y||0),ty:1.2+P.y,age:0,dir:a+s,v:v,life:1.9,dmg:e.d.dmg*(e.d.boss?.75:1)*e.pow,mine:false,from:e.d.n,col:c});});
 }
 function updateShots(dt){
   for(var i=shots.length-1;i>=0;i--){

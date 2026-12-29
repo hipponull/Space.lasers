@@ -181,14 +181,17 @@ function jaw(p,y,z,w,c,rig){box(w,.03,.05,0x1c060c,0,y,z,p);for(var i=-2;i<3;i++
 
 function mobModel(type){
   var d=MOBS[type],c=d.col,g=new THREE.Group(),b=grp(0,0,0,g),rig={g:g,b:b,legs:[],arms:[],crawl:[],tents:[],wings:[],h:2,lift:0},dk=shade(c,.62),li=shade(c,1.35),t,h,i;
-  if(type==='skitter'){ /* six-legged crab-ant with pincers and a stinger tail */
-    var s0=grp(0,.5,0,b);s0.userData.h=.5;blob(s0,.3,c,0,.05,.32,1,.8,1.25);blob(s0,.24,c,0,.04,-.06,1.1,.8,1);
-    for(i=0;i<4;i++)spike(s0,[0,.2,.1+i*.14],[0,.42-i*.04,.2+i*.14],.06,dk);
-    [-1,1].forEach(function(s){[-.14,.06,.28].forEach(function(z,k){crawl(s0,s,z,.85,.32,.055,c,rig,k*2.1+(s>0?Math.PI:0));});});
-    h=grp(0,.1,-.3,s0);blob(h,.2,li,0,0,0,1.1,.85,1);[-1,1].forEach(function(s){eye(h,.065,s*.1,.09,-.14,0xffe040);bone(h,[s*.06,.15,0],[s*.16,.42,-.12],.014,.01,dk);ball(.03,0xffe040,s*.16,.43,-.12,h,true);
-      spike(h,[s*.09,-.08,-.14],[s*.02,-.12,-.34],.04,0xf0e8d0);});
-    [-1,1].forEach(function(s){var a=grp(s*.22,.02,-.24,s0);bone(a,[0,0,0],[s*.2,.04,-.22],.06,.05,c);var pn=grp(s*.2,.04,-.22,a);blob(pn,.09,li,0,0,-.05,1,.8,1.2);spike(pn,[s*.05,0,-.1],[-s*.01,0,-.36],.05,li);spike(pn,[-s*.05,0,-.1],[-s*.08,0,-.28],.035,li);rig.arms.push({sh:a,pin:true,rest:0,s:s});});
-    var tl=[[0,.1,.62],[0,.3,.85],[0,.58,.86],[0,.75,.62]];for(i=0;i<3;i++){bone(s0,tl[i],tl[i+1],.09-i*.02,.07-i*.02,c);ball(.075-i*.018,dk,tl[i+1][0],tl[i+1][1],tl[i+1][2],s0);}spike(s0,tl[3],[0,.68,.36],.045,0xffe040);rig.h=1.45;
+  if(type==='skitter'){ /* little green dude: huge head, almond eyes, pot belly, skinny arms and legs. He grows, see growMob */
+    [-1,1].forEach(function(s,k){leg(b,s*.13,.5,0,.5,.07,c,rig,k*Math.PI);});
+    t=grp(0,.5,0,b);bone(t,[0,-.04,0],[0,.4,0],.17,.13,c);blob(t,.2,c,0,.06,-.02,1,.9,1);blob(t,.15,li,0,.08,-.09,.95,1,.75);cyl(.19,.2,.09,0x5a3a8a,0,-.05,0,t);box(.1,.08,.04,0xffd040,0,-.05,-.19,t,true);
+    [-1,1].forEach(function(s){ball(.09,c,s*.17,.36,0,t);rig.arms.push(arm(t,s*.19,.36,0,.56,.055,c,s,.45,.8,.1));});
+    bone(t,[0,.36,0],[0,.52,0],.06,.06,c);
+    h=grp(0,.76,-.02,t);blob(h,.31,c,0,.06,.02,1.12,1,1.05);blob(h,.2,c,0,-.12,-.05,1,.75,1);
+    [-1,1].forEach(function(s){var e=ball(.13,0x0a0a14,s*.15,.05,-.24,h);e.material=gloss(0x0a0a14);e.scale.set(.85,1.2,.6);e.rotation.z=s*.5;ball(.028,0xffffff,s*.15+.03,.11,-.33,h,true);ball(.03,0xff4030,s*.13,.02,-.325,h,true);
+      box(.17,.035,.06,dk,s*.15,.2,-.27,h).rotation.z=s*.45;
+      bone(h,[s*.14,.32,0],[s*.24,.58,-.03],.018,.012,dk);ball(.05,0xffe040,s*.24,.6,-.03,h,true);
+      spike(h,[s*.3,.03,.02],[s*.54,.16,.1],.07,li);});
+    jaw(h,-.15,-.17,.19,c,rig);[-.08,.06].forEach(function(x,k){ball(.035,li,x,.32-k*.03,-.12+k*.1,h);});rig.h=1.8;
   }else if(type==='gloop'||type==='mini'){ /* squat jelly goblin: thick legs, dripping arms, one big eye on a stalk */
     [-1,1].forEach(function(s,k){leg(b,s*.24,.62,0,.62,.14,c,rig,k*Math.PI);});
     t=grp(0,.62,0,b);bone(t,[0,-.08,0],[0,.55,0],.42,.3,c);blob(t,.42,c,0,.06,0,1,.6,1);blob(t,.3,c,0,.55,0,1.05,.7,1);

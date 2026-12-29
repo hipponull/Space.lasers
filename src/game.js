@@ -316,12 +316,21 @@ function buildStation(){
   if(!run||blocked(P.x,P.z,.5,P)){P.x=L.start.x;P.z=L.start.z;P.yaw=-Math.PI*.75;P.hp=run?P.hp:maxHp();}
   checkClear(true);
 }
-function mobScale(){return 1.2+.3*(H.sector-1);}
+function mobScale(){return 1.5+.38*(H.sector-1);}
+/* green dudes grow from tiny to huge: about 25 seconds once they spot you, and only a little before that */
+var GROW_T=25;
+function growMob(e,dt){
+  if(dt)e.big=e.aggro?Math.min(1,e.big+dt/GROW_T):e.big<.3?Math.min(.3,e.big+dt/300):e.big;
+  var b=e.big,max=e.hp0*(1+2.4*b),s=.62+1.2*b;e.hp+=max-e.max;e.max=max;
+  e.r=.45+.5*b;e.pow=1.2+1.5*b;e.quick=1-.28*b;e.md.h=e.h0*s;e.md.g.scale.setScalar(s);
+  if(b>=1&&!e.full){e.full=true;if(Math.hypot(e.x-P.x,e.z-P.z)<16){SFX.roar();floatText(e.x,e.md.h+.4,e.z,'Full size!','#9dff60');}}
+}
 function spawn(t,x,z,i){
-  var d=MOBS[t],md=mobModel(t),s=mobScale()*(H.dest.k==='distress'?1.12:1);
+  var d=MOBS[t],md=mobModel(t),s=mobScale()*(H.dest.k==='distress'?1.12:1)*(d.boss?.88:1.3);
   if(H.sector>FINAL&&d.boss)d=Object.assign({},d,{n:d.n.replace('The ','The Elder ')});
   md.g.position.set(x,0,z);world.add(md.g);var bar=glowBar();bar.position.y=md.h+.3;if(d.boss)bar.scale.setScalar(1.6);md.g.add(bar);
-  var e={i:i,t:t,d:d,md:md,x:x,z:z,hx:x,hz:z,hp:d.hp*s,max:d.hp*s,px:x,pz:z,bar:bar,cool:1,wind:0,stun:0,hit:0,burn:0,burnD:0,chill:0,aggro:i<0,yaw:Math.random()*6.28,ph:Math.random()*6,r:d.r,brood:3,kids:0,pat:0};
+  var e={i:i,t:t,d:d,md:md,x:x,z:z,hx:x,hz:z,hp:d.hp*s,max:d.hp*s,px:x,pz:z,bar:bar,cool:1,wind:0,stun:0,hit:0,burn:0,burnD:0,chill:0,aggro:i<0,yaw:Math.random()*6.28,ph:Math.random()*6,r:d.r,brood:3,kids:0,pat:0,pow:d.boss?.95:1.45};
+  if(d.grow){e.hp0=e.max;e.h0=md.h;e.big=0;growMob(e,0);}
   ents.push(e);if(d.boss)L.boss=e;return e;
 }
 function glowBar(){
@@ -395,12 +404,12 @@ function defeat(e){
   if(e.i>=0)L.killed.push(e.i);else if(e.mum)e.mum.kids--;
   H.kills++;H.seen[e.t]=(H.seen[e.t]||0)+1;world.remove(e.md.g);ents.splice(ents.indexOf(e),1);
   SFX.poof();burst(e.x,1.2,e.z,e.d.col,e.d.boss?60:16,e.d.boss?10:6);burst(e.x,1,e.z,0xb0ff60,8,5);
-  var k=KINDS[H.dest.k],got=addCoins(e.d.coin*(1+.22*(H.sector-1))*k.pay*(.8+Math.random()*.4));
+  var k=KINDS[H.dest.k],grown=1+1.5*(e.big||0),got=addCoins(e.d.coin*grown*(1+.22*(H.sector-1))*k.pay*(.8+Math.random()*.4));
   coinShower(e.x,e.z,e.d.boss?14:e.i<0?1:3);floatText(e.x,1.4,e.z,'+'+got,'#60f0d8');SFX.coin();
   if(e.t==='gloop')for(var q=-1;q<2;q+=2){var w=spawn('mini',e.x,e.z,-1);moveBy(w,q*.7,.3*q,.4);}
   if(e.d.boss){boom(e.x,e.z,5,e.d.shot);L.boss=null;H.meds=Math.min(99,H.meds+2);toast(e.d.n+' is defeated! Two med kits recovered.');SFX.roar();}
   else if(Math.random()<.035&&e.i>=0){H.meds=Math.min(99,H.meds+1);toast('Found a med kit.');}
-  gainXp(e.d.xp*(1+.17*(H.sector-1)));checkClear();save();
+  gainXp(e.d.xp*grown*(1+.17*(H.sector-1)));checkClear();save();
 }
 function gunHeat(){var g=byId(GUNS,H.gun);return P.heat[g.id]||(P.heat[g.id]={v:0,lock:false});}
 /* where shots appear to leave from: the muzzle, beside the hero */
@@ -482,7 +491,7 @@ function drink(){
 }
 function hurtHero(d,from){
   if(P.inv>0||P.fall>0||L.done||P.hp<=0)return;
-  d=Math.max(1,Math.round(d*1.55*(1+.17*(H.sector-1))*(1-.07*H.arm)));P.inv=.6;P.shT=4.5;
+  d=Math.max(1,Math.round(d*1.75*(1+.17*(H.sector-1))*(1-.07*H.arm)));P.inv=.6;P.shT=4.5;
   var s=Math.min(P.sh,d);P.sh-=s;d-=s;
   if(s>0){SFX.shield();puff(P.x,1.2,P.z,0,0,0,0x40b0ff,3,.25,.6);floatText(P.x,2.5,P.z,'-'+Math.round(s),'#70c8ff');}
   if(d<=0)return;

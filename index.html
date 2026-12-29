@@ -187,7 +187,7 @@ body.mini #toast{top:calc(env(safe-area-inset-top) + 64px);font-size:14px;paddin
 'use strict';
 if(!window.THREE){document.getElementById('loading').textContent='The 3D engine could not load. Reload the page.';return;}
 /* ---------- data ---------- */
-var VERSION='2026.12.29-a';
+var VERSION='2026.12.30-a';
 var SKEY='spacelasers-save-v1';
 var T=4, WH=3.4;                       /* tile size, wall height */
 var FINAL=12;                          /* sector of the last boss */
@@ -249,16 +249,16 @@ var SHIPS=['Marigold','Long Haul','Iron Heron','Wandering Star','Big Dipper','Ni
 
 /* hp/dmg are sector-1 values. cute = drawn small and quick */
 var MOBS={
- skitter:{n:'Skitter',hp:24,dmg:6,spd:4.6,xp:8,coin:4,col:0xd05a38,r:.6,d:'Small, fast and always hungry.'},
- gloop:{n:'Gloop',hp:46,dmg:8,spd:2.4,xp:11,coin:5,col:0x58d048,r:.75,d:'Splits into two small gloops when popped.'},
- mini:{n:'Small Gloop',hp:14,dmg:4,spd:3.6,xp:3,coin:1,col:0x88e868,r:.45,d:''},
+ skitter:{n:'Little Green Dude',hp:34,dmg:6,spd:4.5,xp:9,coin:5,col:0x62cc3a,r:.5,grow:true,d:'Starts tiny. Leave him alone and he will not stay that way.'},
+ gloop:{n:'Gloop',hp:46,dmg:8,spd:2.4,xp:11,coin:5,col:0x3c9ce0,r:.75,d:'Splits into two small gloops when popped.'},
+ mini:{n:'Small Gloop',hp:14,dmg:4,spd:3.6,xp:3,coin:1,col:0x78c4f4,r:.45,d:''},
  spitter:{n:'Spitter',hp:36,dmg:8,spd:2.6,xp:13,coin:6,col:0x3a9a8a,r:.65,shoot:true,shot:0x90ff40,d:'Keeps its distance and spits acid.'},
  drifter:{n:'Drifter',hp:40,dmg:9,spd:2.9,xp:14,coin:7,col:0x8a5ad8,r:.7,shoot:true,shot:0xd080ff,fly:true,d:'A floating jellyfish full of electricity.'},
  swooper:{n:'Swooper',hp:34,dmg:8,spd:5,xp:15,coin:8,col:0xc8a030,r:.7,fly:true,d:'Winged hunter of the great halls. Dives at anything that flies.'},
  hulker:{n:'Hulker',hp:105,dmg:14,spd:2.7,xp:24,coin:12,col:0x5a6a9a,r:.95,d:'Big fists. Step back when it winds up.'},
- pod:{n:'Egg Pod',hp:70,dmg:0,spd:0,xp:20,coin:12,col:0xa04878,r:.9,still:true,d:'Hatches skitters until you destroy it.'},
+ pod:{n:'Egg Pod',hp:70,dmg:0,spd:0,xp:20,coin:12,col:0xa04878,r:.9,still:true,d:'Hatches little green dudes until you destroy it.'},
  mimic:{n:'Crate Creeper',hp:75,dmg:12,spd:3.6,xp:26,coin:30,col:0x4a7a9a,r:.75,d:'That supply crate has teeth.'},
- queen:{n:'The Hive Queen',hp:420,dmg:14,spd:2.7,xp:110,coin:130,col:0x9a2848,r:1.4,boss:true,shoot:true,shot:0xff5080,brood:'skitter',d:'Mother of all skitters.'},
+ queen:{n:'The Hive Queen',hp:420,dmg:14,spd:2.7,xp:110,coin:130,col:0x9a2848,r:1.4,boss:true,shoot:true,shot:0xff5080,brood:'skitter',d:'Mother of all little green dudes.'},
  titan:{n:'The Magma Titan',hp:560,dmg:18,spd:2.5,xp:140,coin:160,col:0x4a3a3c,r:1.4,boss:true,shoot:true,shot:0xff8a20,d:'A walking volcano.'},
  kraken:{n:'The Void Kraken',hp:560,dmg:15,spd:3,xp:160,coin:190,col:0x2a5aa8,r:1.4,boss:true,shoot:true,shot:0x60c0ff,fly:true,brood:'drifter',d:'It swims through empty space.'},
  overmind:{n:'The Overmind',hp:900,dmg:18,spd:2.4,xp:320,coin:600,col:0xc04898,r:1.5,boss:true,shoot:true,shot:0xff60ff,fly:true,brood:'spitter',d:'The brain behind the invasion.'}
@@ -585,14 +585,17 @@ function jaw(p,y,z,w,c,rig){box(w,.03,.05,0x1c060c,0,y,z,p);for(var i=-2;i<3;i++
 
 function mobModel(type){
   var d=MOBS[type],c=d.col,g=new THREE.Group(),b=grp(0,0,0,g),rig={g:g,b:b,legs:[],arms:[],crawl:[],tents:[],wings:[],h:2,lift:0},dk=shade(c,.62),li=shade(c,1.35),t,h,i;
-  if(type==='skitter'){ /* six-legged crab-ant with pincers and a stinger tail */
-    var s0=grp(0,.5,0,b);s0.userData.h=.5;blob(s0,.3,c,0,.05,.32,1,.8,1.25);blob(s0,.24,c,0,.04,-.06,1.1,.8,1);
-    for(i=0;i<4;i++)spike(s0,[0,.2,.1+i*.14],[0,.42-i*.04,.2+i*.14],.06,dk);
-    [-1,1].forEach(function(s){[-.14,.06,.28].forEach(function(z,k){crawl(s0,s,z,.85,.32,.055,c,rig,k*2.1+(s>0?Math.PI:0));});});
-    h=grp(0,.1,-.3,s0);blob(h,.2,li,0,0,0,1.1,.85,1);[-1,1].forEach(function(s){eye(h,.065,s*.1,.09,-.14,0xffe040);bone(h,[s*.06,.15,0],[s*.16,.42,-.12],.014,.01,dk);ball(.03,0xffe040,s*.16,.43,-.12,h,true);
-      spike(h,[s*.09,-.08,-.14],[s*.02,-.12,-.34],.04,0xf0e8d0);});
-    [-1,1].forEach(function(s){var a=grp(s*.22,.02,-.24,s0);bone(a,[0,0,0],[s*.2,.04,-.22],.06,.05,c);var pn=grp(s*.2,.04,-.22,a);blob(pn,.09,li,0,0,-.05,1,.8,1.2);spike(pn,[s*.05,0,-.1],[-s*.01,0,-.36],.05,li);spike(pn,[-s*.05,0,-.1],[-s*.08,0,-.28],.035,li);rig.arms.push({sh:a,pin:true,rest:0,s:s});});
-    var tl=[[0,.1,.62],[0,.3,.85],[0,.58,.86],[0,.75,.62]];for(i=0;i<3;i++){bone(s0,tl[i],tl[i+1],.09-i*.02,.07-i*.02,c);ball(.075-i*.018,dk,tl[i+1][0],tl[i+1][1],tl[i+1][2],s0);}spike(s0,tl[3],[0,.68,.36],.045,0xffe040);rig.h=1.45;
+  if(type==='skitter'){ /* little green dude: huge head, almond eyes, pot belly, skinny arms and legs. He grows, see growMob */
+    [-1,1].forEach(function(s,k){leg(b,s*.13,.5,0,.5,.07,c,rig,k*Math.PI);});
+    t=grp(0,.5,0,b);bone(t,[0,-.04,0],[0,.4,0],.17,.13,c);blob(t,.2,c,0,.06,-.02,1,.9,1);blob(t,.15,li,0,.08,-.09,.95,1,.75);cyl(.19,.2,.09,0x5a3a8a,0,-.05,0,t);box(.1,.08,.04,0xffd040,0,-.05,-.19,t,true);
+    [-1,1].forEach(function(s){ball(.09,c,s*.17,.36,0,t);rig.arms.push(arm(t,s*.19,.36,0,.56,.055,c,s,.45,.8,.1));});
+    bone(t,[0,.36,0],[0,.52,0],.06,.06,c);
+    h=grp(0,.76,-.02,t);blob(h,.31,c,0,.06,.02,1.12,1,1.05);blob(h,.2,c,0,-.12,-.05,1,.75,1);
+    [-1,1].forEach(function(s){var e=ball(.13,0x0a0a14,s*.15,.05,-.24,h);e.material=gloss(0x0a0a14);e.scale.set(.85,1.2,.6);e.rotation.z=s*.5;ball(.028,0xffffff,s*.15+.03,.11,-.33,h,true);ball(.03,0xff4030,s*.13,.02,-.325,h,true);
+      box(.17,.035,.06,dk,s*.15,.2,-.27,h).rotation.z=s*.45;
+      bone(h,[s*.14,.32,0],[s*.24,.58,-.03],.018,.012,dk);ball(.05,0xffe040,s*.24,.6,-.03,h,true);
+      spike(h,[s*.3,.03,.02],[s*.54,.16,.1],.07,li);});
+    jaw(h,-.15,-.17,.19,c,rig);[-.08,.06].forEach(function(x,k){ball(.035,li,x,.32-k*.03,-.12+k*.1,h);});rig.h=1.8;
   }else if(type==='gloop'||type==='mini'){ /* squat jelly goblin: thick legs, dripping arms, one big eye on a stalk */
     [-1,1].forEach(function(s,k){leg(b,s*.24,.62,0,.62,.14,c,rig,k*Math.PI);});
     t=grp(0,.62,0,b);bone(t,[0,-.08,0],[0,.55,0],.42,.3,c);blob(t,.42,c,0,.06,0,1,.6,1);blob(t,.3,c,0,.55,0,1.05,.7,1);
@@ -1076,12 +1079,21 @@ function buildStation(){
   if(!run||blocked(P.x,P.z,.5,P)){P.x=L.start.x;P.z=L.start.z;P.yaw=-Math.PI*.75;P.hp=run?P.hp:maxHp();}
   checkClear(true);
 }
-function mobScale(){return 1.2+.3*(H.sector-1);}
+function mobScale(){return 1.5+.38*(H.sector-1);}
+/* green dudes grow from tiny to huge: about 25 seconds once they spot you, and only a little before that */
+var GROW_T=25;
+function growMob(e,dt){
+  if(dt)e.big=e.aggro?Math.min(1,e.big+dt/GROW_T):e.big<.3?Math.min(.3,e.big+dt/300):e.big;
+  var b=e.big,max=e.hp0*(1+2.4*b),s=.62+1.2*b;e.hp+=max-e.max;e.max=max;
+  e.r=.45+.5*b;e.pow=1.2+1.5*b;e.quick=1-.28*b;e.md.h=e.h0*s;e.md.g.scale.setScalar(s);
+  if(b>=1&&!e.full){e.full=true;if(Math.hypot(e.x-P.x,e.z-P.z)<16){SFX.roar();floatText(e.x,e.md.h+.4,e.z,'Full size!','#9dff60');}}
+}
 function spawn(t,x,z,i){
-  var d=MOBS[t],md=mobModel(t),s=mobScale()*(H.dest.k==='distress'?1.12:1);
+  var d=MOBS[t],md=mobModel(t),s=mobScale()*(H.dest.k==='distress'?1.12:1)*(d.boss?.88:1.3);
   if(H.sector>FINAL&&d.boss)d=Object.assign({},d,{n:d.n.replace('The ','The Elder ')});
   md.g.position.set(x,0,z);world.add(md.g);var bar=glowBar();bar.position.y=md.h+.3;if(d.boss)bar.scale.setScalar(1.6);md.g.add(bar);
-  var e={i:i,t:t,d:d,md:md,x:x,z:z,hx:x,hz:z,hp:d.hp*s,max:d.hp*s,px:x,pz:z,bar:bar,cool:1,wind:0,stun:0,hit:0,burn:0,burnD:0,chill:0,aggro:i<0,yaw:Math.random()*6.28,ph:Math.random()*6,r:d.r,brood:3,kids:0,pat:0};
+  var e={i:i,t:t,d:d,md:md,x:x,z:z,hx:x,hz:z,hp:d.hp*s,max:d.hp*s,px:x,pz:z,bar:bar,cool:1,wind:0,stun:0,hit:0,burn:0,burnD:0,chill:0,aggro:i<0,yaw:Math.random()*6.28,ph:Math.random()*6,r:d.r,brood:3,kids:0,pat:0,pow:d.boss?.95:1.45};
+  if(d.grow){e.hp0=e.max;e.h0=md.h;e.big=0;growMob(e,0);}
   ents.push(e);if(d.boss)L.boss=e;return e;
 }
 function glowBar(){
@@ -1155,12 +1167,12 @@ function defeat(e){
   if(e.i>=0)L.killed.push(e.i);else if(e.mum)e.mum.kids--;
   H.kills++;H.seen[e.t]=(H.seen[e.t]||0)+1;world.remove(e.md.g);ents.splice(ents.indexOf(e),1);
   SFX.poof();burst(e.x,1.2,e.z,e.d.col,e.d.boss?60:16,e.d.boss?10:6);burst(e.x,1,e.z,0xb0ff60,8,5);
-  var k=KINDS[H.dest.k],got=addCoins(e.d.coin*(1+.22*(H.sector-1))*k.pay*(.8+Math.random()*.4));
+  var k=KINDS[H.dest.k],grown=1+1.5*(e.big||0),got=addCoins(e.d.coin*grown*(1+.22*(H.sector-1))*k.pay*(.8+Math.random()*.4));
   coinShower(e.x,e.z,e.d.boss?14:e.i<0?1:3);floatText(e.x,1.4,e.z,'+'+got,'#60f0d8');SFX.coin();
   if(e.t==='gloop')for(var q=-1;q<2;q+=2){var w=spawn('mini',e.x,e.z,-1);moveBy(w,q*.7,.3*q,.4);}
   if(e.d.boss){boom(e.x,e.z,5,e.d.shot);L.boss=null;H.meds=Math.min(99,H.meds+2);toast(e.d.n+' is defeated! Two med kits recovered.');SFX.roar();}
   else if(Math.random()<.035&&e.i>=0){H.meds=Math.min(99,H.meds+1);toast('Found a med kit.');}
-  gainXp(e.d.xp*(1+.17*(H.sector-1)));checkClear();save();
+  gainXp(e.d.xp*grown*(1+.17*(H.sector-1)));checkClear();save();
 }
 function gunHeat(){var g=byId(GUNS,H.gun);return P.heat[g.id]||(P.heat[g.id]={v:0,lock:false});}
 /* where shots appear to leave from: the muzzle, beside the hero */
@@ -1242,7 +1254,7 @@ function drink(){
 }
 function hurtHero(d,from){
   if(P.inv>0||P.fall>0||L.done||P.hp<=0)return;
-  d=Math.max(1,Math.round(d*1.55*(1+.17*(H.sector-1))*(1-.07*H.arm)));P.inv=.6;P.shT=4.5;
+  d=Math.max(1,Math.round(d*1.75*(1+.17*(H.sector-1))*(1-.07*H.arm)));P.inv=.6;P.shT=4.5;
   var s=Math.min(P.sh,d);P.sh-=s;d-=s;
   if(s>0){SFX.shield();puff(P.x,1.2,P.z,0,0,0,0x40b0ff,3,.25,.6);floatText(P.x,2.5,P.z,'-'+Math.round(s),'#70c8ff');}
   if(d<=0)return;
@@ -1719,6 +1731,7 @@ function updateMobs(dt){
     e.cool-=dt;e.hit-=dt;e.chill=Math.max(0,e.chill-dt*.12);
     if(e.burn>0){e.burn-=dt;if(Math.random()<dt*14)puff(e.x+(Math.random()-.5)*e.r,.5+Math.random()*m.h*.5,e.z+(Math.random()-.5)*e.r,0,1.8,0,Math.random()<.5?0xff8a20:0xffd040,.8,.35,.6);hurtMob(e,e.burnD*dt,0,true);if(e.hp<=0)return;}
     var slow=1-.55*Math.min(1,e.chill);
+    if(d.grow&&e.stun<=0)growMob(e,dt*slow);
     if(e.stun>0)e.stun-=dt;
     else{
       var mimic=e.t==='mimic'&&!e.aggro;
@@ -1726,13 +1739,13 @@ function updateMobs(dt){
       if(e.aggro&&dist>30&&!d.boss)e.aggro=false;
       var reach=e.r+1.2,shooter=d.shoot&&vis&&dist<13;
       if(e.aggro&&(vis||dist<14))fight=true;
-      if((d.brood||e.t==='pod')&&e.aggro&&(vis||!d.still)){e.brood-=dt*slow;if(e.brood<=0&&e.kids<(d.boss?4:3)&&ents.length<34){e.brood=d.boss?7:5.5;e.kids++;var kid=spawn(d.brood||'skitter',e.x,e.z,-1);kid.mum=e;kid.hp=kid.max*=.6;var ka=Math.atan2(dx,dz)+(Math.random()-.5);moveBy(kid,Math.sin(ka)*(e.r+.9),Math.cos(ka)*(e.r+.9),.5);burst(kid.x,.6,kid.z,0xffd890,12,4);SFX.hatch();}}
+      if((d.brood||e.t==='pod')&&e.aggro&&(vis||!d.still)){e.brood-=dt*slow;if(e.brood<=0&&e.kids<(d.boss?4:3)&&ents.length<34){e.brood=d.boss?7:5.5;e.kids++;var kid=spawn(d.brood||'skitter',e.x,e.z,-1);kid.mum=e;if(!kid.d.grow)kid.hp=kid.max*=.6;var ka=Math.atan2(dx,dz)+(Math.random()-.5);moveBy(kid,Math.sin(ka)*(e.r+.9),Math.cos(ka)*(e.r+.9),.5);burst(kid.x,.6,kid.z,0xffd890,12,4);SFX.hatch();}}
       if(e.wind>0){
         e.wind-=dt*slow;
         if(e.wind<=0){
           e.strike=.25;e.cool=d.boss?1.25:shooter&&dist>reach?1.6:1.2;
-          if(d.boss&&dist<reach+.6){boom(e.x-Math.sin(e.yaw)*1.2,e.z-Math.cos(e.yaw)*1.2,2.2,d.shot);hurtHero(d.dmg,d.n);}
-          else if(shooter&&dist>reach)mobShoot(e);else if(!d.still&&dist<reach+.45&&(d.fly||P.y<1.3))hurtHero(d.dmg,d.n);
+          if(d.boss&&dist<reach+.6){boom(e.x-Math.sin(e.yaw)*1.2,e.z-Math.cos(e.yaw)*1.2,2.2,d.shot);hurtHero(d.dmg*e.pow,d.n);}
+          else if(shooter&&dist>reach)mobShoot(e);else if(!d.still&&dist<reach+.45&&(d.fly||P.y<1.3))hurtHero(d.dmg*(e.pow||1),d.n);
         }
       }else if(e.aggro&&!d.still){
         if(e.cool<=0&&(dist<reach||(shooter&&dist<11.5)))e.wind=d.boss?.65:.55;
@@ -1743,7 +1756,7 @@ function updateMobs(dt){
             [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(s){var v=F[cz+s[1]]&&F[cz+s[1]][cx+s[0]];if(v<best){best=v;tx=mid(cx+s[0]);tz=mid(cz+s[1]);}});}
           /* spread out instead of queueing in one spot */
           var px=0,pz=0;ents.forEach(function(o){if(o===e||o.d.still)return;var ox=e.x-o.x,oz=e.z-o.z,od=Math.hypot(ox,oz),want=e.r+o.r;if(od<want&&od>.01){px+=ox/od*(want-od);pz+=oz/od*(want-od);}});
-          var mx=tx-e.x,mz=tz-e.z,md=Math.hypot(mx,mz)||1,sp=d.spd*slow*dt,wob=e.t==='skitter'||e.t==='mini'?Math.sin(e.ph*5)*.5:0,r0=Math.min(e.r*.8,1);
+          var mx=tx-e.x,mz=tz-e.z,md=Math.hypot(mx,mz)||1,sp=d.spd*(e.quick||1)*slow*dt,wob=e.t==='skitter'||e.t==='mini'?Math.sin(e.ph*5)*.5:0,r0=d.grow?.4:Math.min(e.r*.8,1);
           moveBy(e,(mx/md+mz/md*wob)*sp+px*dt*4,(mz/md-mx/md*wob)*sp+pz*dt*4,r0);e.yaw=Math.atan2(-mx,-mz);
         }else if(shooter&&!d.boss){var so=Math.sin(e.ph*.6+e.i)*d.spd*.5*dt;moveBy(e,dz/dist*so,-dx/dist*so,.6);}
         if(vis&&dist<14)e.yaw=Math.atan2(-dx,-dz);
@@ -1768,7 +1781,7 @@ function mobShoot(e){
   SFX.spit();
   fan.forEach(function(s){
     var g=new THREE.Group(),c=e.d.shot,big=e.d.boss?.28:.2;ball(big,c,0,0,0,g,true);ball(big*.6,0xffffff,0,0,-.05,g,true);glow(c,big*6.5,0,0,0,g);g.position.set(e.x,1.2,e.z);world.add(g);
-    shots.push({g:g,x:e.x,z:e.z,ox:0,oz:0,y:1.2+(e.y||0),ty:1.2+P.y,age:0,dir:a+s,v:v,life:1.9,dmg:e.d.dmg*(e.d.boss?.75:1),mine:false,from:e.d.n,col:c});});
+    shots.push({g:g,x:e.x,z:e.z,ox:0,oz:0,y:1.2+(e.y||0),ty:1.2+P.y,age:0,dir:a+s,v:v,life:1.9,dmg:e.d.dmg*(e.d.boss?.75:1)*e.pow,mine:false,from:e.d.n,col:c});});
 }
 function updateShots(dt){
   for(var i=shots.length-1;i>=0;i--){

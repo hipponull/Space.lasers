@@ -61,16 +61,16 @@ var SHIPS=['Marigold','Long Haul','Iron Heron','Wandering Star','Big Dipper','Ni
 
 /* hp/dmg are sector-1 values. cute = drawn small and quick */
 var MOBS={
- skitter:{n:'Skitter',hp:24,dmg:6,spd:4.6,xp:8,coin:4,col:0xd05a38,r:.6,d:'Small, fast and always hungry.'},
- gloop:{n:'Gloop',hp:46,dmg:8,spd:2.4,xp:11,coin:5,col:0x58d048,r:.75,d:'Splits into two small gloops when popped.'},
- mini:{n:'Small Gloop',hp:14,dmg:4,spd:3.6,xp:3,coin:1,col:0x88e868,r:.45,d:''},
+ skitter:{n:'Little Green Dude',hp:34,dmg:6,spd:4.5,xp:9,coin:5,col:0x62cc3a,r:.5,grow:true,d:'Starts tiny. Leave him alone and he will not stay that way.'},
+ gloop:{n:'Gloop',hp:46,dmg:8,spd:2.4,xp:11,coin:5,col:0x3c9ce0,r:.75,d:'Splits into two small gloops when popped.'},
+ mini:{n:'Small Gloop',hp:14,dmg:4,spd:3.6,xp:3,coin:1,col:0x78c4f4,r:.45,d:''},
  spitter:{n:'Spitter',hp:36,dmg:8,spd:2.6,xp:13,coin:6,col:0x3a9a8a,r:.65,shoot:true,shot:0x90ff40,d:'Keeps its distance and spits acid.'},
  drifter:{n:'Drifter',hp:40,dmg:9,spd:2.9,xp:14,coin:7,col:0x8a5ad8,r:.7,shoot:true,shot:0xd080ff,fly:true,d:'A floating jellyfish full of electricity.'},
  swooper:{n:'Swooper',hp:34,dmg:8,spd:5,xp:15,coin:8,col:0xc8a030,r:.7,fly:true,d:'Winged hunter of the great halls. Dives at anything that flies.'},
  hulker:{n:'Hulker',hp:105,dmg:14,spd:2.7,xp:24,coin:12,col:0x5a6a9a,r:.95,d:'Big fists. Step back when it winds up.'},
- pod:{n:'Egg Pod',hp:70,dmg:0,spd:0,xp:20,coin:12,col:0xa04878,r:.9,still:true,d:'Hatches skitters until you destroy it.'},
+ pod:{n:'Egg Pod',hp:70,dmg:0,spd:0,xp:20,coin:12,col:0xa04878,r:.9,still:true,d:'Hatches little green dudes until you destroy it.'},
  mimic:{n:'Crate Creeper',hp:75,dmg:12,spd:3.6,xp:26,coin:30,col:0x4a7a9a,r:.75,d:'That supply crate has teeth.'},
- queen:{n:'The Hive Queen',hp:420,dmg:14,spd:2.7,xp:110,coin:130,col:0x9a2848,r:1.4,boss:true,shoot:true,shot:0xff5080,brood:'skitter',d:'Mother of all skitters.'},
+ queen:{n:'The Hive Queen',hp:420,dmg:14,spd:2.7,xp:110,coin:130,col:0x9a2848,r:1.4,boss:true,shoot:true,shot:0xff5080,brood:'skitter',d:'Mother of all little green dudes.'},
  titan:{n:'The Magma Titan',hp:560,dmg:18,spd:2.5,xp:140,coin:160,col:0x4a3a3c,r:1.4,boss:true,shoot:true,shot:0xff8a20,d:'A walking volcano.'},
  kraken:{n:'The Void Kraken',hp:560,dmg:15,spd:3,xp:160,coin:190,col:0x2a5aa8,r:1.4,boss:true,shoot:true,shot:0x60c0ff,fly:true,brood:'drifter',d:'It swims through empty space.'},
  overmind:{n:'The Overmind',hp:900,dmg:18,spd:2.4,xp:320,coin:600,col:0xc04898,r:1.5,boss:true,shoot:true,shot:0xff60ff,fly:true,brood:'spitter',d:'The brain behind the invasion.'}
