@@ -103,6 +103,7 @@ var SFX={
   frost:function(){if(AC&&SAVE.opt.sfx)hiss(sfxBus,AC.currentTime,.16,.08,5200);beep(1800+Math.random()*500,0,.1,'sine',.025);},
   beam:function(){beep(640,0,.11,'sawtooth',.045,600);beep(1280,0,.1,'sine',.03);},
   arc:function(){beep(2200,0,.06,'square',.05,200);beep(900+Math.random()*900,.05,.08,'sawtooth',.05,120);},
+  thunder:function(){if(AC&&SAVE.opt.sfx){var n=AC.currentTime;hiss(sfxBus,n,.09,.6,5000);hiss(sfxBus,n+.03,.35,.55,1100);hiss(sfxBus,n+.1,1.3,.5,160);}beep(1900,0,.12,'sawtooth',.09,90);beep(75,.02,1,'sine',.42,28);},
   boom:function(){lim('boom',.06,function(){beep(110,0,.6,'sine',.4,30);if(AC&&SAVE.opt.sfx){hiss(sfxBus,AC.currentTime,.55,.5,240);hiss(sfxBus,AC.currentTime,.2,.3,1200);}});},
   over:function(){beep(500,0,.4,'sawtooth',.08,120);if(AC&&SAVE.opt.sfx)hiss(sfxBus,AC.currentTime+.1,.6,.12,4000);},
   dry:function(){beep(160,0,.05,'square',.05);},

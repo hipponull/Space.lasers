@@ -187,7 +187,7 @@ body.mini #toast{top:calc(env(safe-area-inset-top) + 64px);font-size:14px;paddin
 'use strict';
 if(!window.THREE){document.getElementById('loading').textContent='The 3D engine could not load. Reload the page.';return;}
 /* ---------- data ---------- */
-var VERSION='2026.12.30-a';
+var VERSION='2026.12.31-a';
 var SKEY='spacelasers-save-v1';
 var T=4, WH=3.4;                       /* tile size, wall height */
 var FINAL=12;                          /* sector of the last boss */
@@ -209,7 +209,7 @@ var GUNS=[
  {id:'beam',n:'Beam Laser',lv:8,kind:'beam',dmg:8,cool:.08,range:16,heat:.026,col:0xff3060,d:'One long beam that cuts through them all'},
  {id:'freeze',n:'Freeze Ray',lv:10,kind:'frost',dmg:6,cool:.09,range:8,heat:.02,col:0x90e8ff,d:'Slows aliens, then freezes them solid'},
  {id:'rocket',n:'Rocket Launcher',lv:12,kind:'rocket',dmg:75,cool:.85,range:18,v:18,n2:1,spread:0,heat:.2,col:0xffa030,d:'Huge explosion'},
- {id:'arc',n:'Lightning Gun',lv:14,kind:'arc',dmg:26,cool:.2,range:10,heat:.055,col:0xb090ff,d:'Lightning that jumps between aliens'},
+ {id:'arc',n:'Lightning Gun',lv:14,kind:'arc',dmg:115,cool:.8,range:13,heat:.17,col:0x90a8ff,d:'Tags an alien, then a portal opens above and a giant bolt crashes down'},
  {id:'plasma',n:'Plasma Cannon',lv:17,kind:'bolt',dmg:58,cool:.42,range:17,v:17,n2:1,spread:0,heat:.1,col:0x60ff80,pierce:true,big:.42,d:'Big plasma balls that go through aliens'},
  {id:'star',n:'Star Cannon',lv:0,kind:'bolt',dmg:40,cool:.36,range:20,v:20,n2:5,spread:.9,heat:.09,col:0xfff0a0,home:true,big:.2,d:'Homing stars. Won from the Overmind'}
 ];
@@ -389,6 +389,7 @@ var SFX={
   frost:function(){if(AC&&SAVE.opt.sfx)hiss(sfxBus,AC.currentTime,.16,.08,5200);beep(1800+Math.random()*500,0,.1,'sine',.025);},
   beam:function(){beep(640,0,.11,'sawtooth',.045,600);beep(1280,0,.1,'sine',.03);},
   arc:function(){beep(2200,0,.06,'square',.05,200);beep(900+Math.random()*900,.05,.08,'sawtooth',.05,120);},
+  thunder:function(){if(AC&&SAVE.opt.sfx){var n=AC.currentTime;hiss(sfxBus,n,.09,.6,5000);hiss(sfxBus,n+.03,.35,.55,1100);hiss(sfxBus,n+.1,1.3,.5,160);}beep(1900,0,.12,'sawtooth',.09,90);beep(75,.02,1,'sine',.42,28);},
   boom:function(){lim('boom',.06,function(){beep(110,0,.6,'sine',.4,30);if(AC&&SAVE.opt.sfx){hiss(sfxBus,AC.currentTime,.55,.5,240);hiss(sfxBus,AC.currentTime,.2,.3,1200);}});},
   over:function(){beep(500,0,.4,'sawtooth',.08,120);if(AC&&SAVE.opt.sfx)hiss(sfxBus,AC.currentTime+.1,.6,.12,4000);},
   dry:function(){beep(160,0,.05,'square',.05);},
@@ -953,7 +954,7 @@ function clearWorld(){
   world=new THREE.Group();scene.add(world);ents=[];shots=[];parts=[];puffs=[];segs=[];coinsFx=[];
 }
 function baseLevel(type,W,HT,g,th){
-  L={type:type,g:g,W:W,HT:HT,theme:th,blocks:[],labels:[],triggers:[],spots:[],chests:[],barrels:[],bots:[],doors:[],doorAt:{},killed:[],opened:[],boom:[],seen:new Array(W*HT).fill(type==='ship'?1:0),deco:{},done:false,clear:false,field:null,fieldT:0,boss:null,start:{x:mid(2),z:mid(2)}};
+  L={type:type,g:g,W:W,HT:HT,theme:th,blocks:[],labels:[],triggers:[],spots:[],chests:[],barrels:[],strikes:[],bots:[],doors:[],doorAt:{},killed:[],opened:[],boom:[],seen:new Array(W*HT).fill(type==='ship'?1:0),deco:{},done:false,clear:false,field:null,fieldT:0,boss:null,start:{x:mid(2),z:mid(2)}};
 }
 function buildLevel(){
   if(H.place==='station'&&H.dest)buildStation();else{H.place='ship';buildShip();}
@@ -1131,9 +1132,9 @@ function burst(x,y,z,color,n,speed){
 function puff(x,y,z,vx,vy,vz,c,size,life,op){if(puffs.length>170)return;var s=glow(c,size,x,y,z,world,op||.6);puffs.push({s:s,vx:vx,vy:vy,vz:vz,t:life,life:life,size:size});}
 /* a bright bar between two points that fades at once: beams and lightning */
 var segM=new THREE.Vector3();
-function seg(a,b,w,c,life){
+function seg(a,b,w,c,life,look){
   segM.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);var len=segM.length();if(len<.05)return;
-  var m=new THREE.Mesh(geo('unit',function(){return new THREE.BoxGeometry(1,1,1);}),mat(c,true));m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.scale.set(w,len,w);m.quaternion.setFromUnitVectors(UP,segM.normalize());world.add(m);segs.push({m:m,t:life,w:w,life:life});
+  var m=new THREE.Mesh(geo('unit',function(){return new THREE.BoxGeometry(1,1,1);}),look||mat(c,true));if(look)m.renderOrder=look.userData.ro;m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.scale.set(w,len,w);m.quaternion.setFromUnitVectors(UP,segM.normalize());world.add(m);segs.push({m:m,t:life,w:w,life:life});
 }
 function bolt(a,b,w,c){var p=a,n=5;for(var i=1;i<=n;i++){var k=i/n,j=i<n?.45:0,q=[a[0]+(b[0]-a[0])*k+(Math.random()-.5)*j,a[1]+(b[1]-a[1])*k+(Math.random()-.5)*j,a[2]+(b[2]-a[2])*k+(Math.random()-.5)*j];seg(p,q,w,c,.11);seg(p,q,w*.4,0xffffff,.11);p=q;}}
 function light(x,y,z,c,i){flash.color.setHex(c);flash.position.set(x,y,z);flash.intensity=i;}
@@ -1202,11 +1203,49 @@ function attack(){
   else if(g.kind==='beam'){SFX.beam();var len=reach(dir,g.range),ex=P.x-Math.sin(dir)*len,ez=P.z-Math.cos(dir)*len;
     seg(mz,[ex,1.15,ez],.15,g.col,.1);seg(mz,[ex,1.15,ez],.06,0xffffff,.1);puff(ex,1.15,ez,0,1,0,g.col,1.2,.18,.8);
     lineHit(dir,len,function(e){hurtMob(e,dmg,0,true);if(Math.random()<.3)burst(e.x,1.1,e.z,g.col,2,4);});}
-  else if(g.kind==='arc'){SFX.arc();
-    if(!a.tg||Math.hypot(a.tg.x-P.x,a.tg.z-P.z)>g.range+1.5){var l2=reach(dir,g.range*.7);bolt(mz,[P.x-Math.sin(dir)*l2,1.1,P.z-Math.cos(dir)*l2],.05,g.col);lineHit(dir,l2,function(){});return;}
-    var from=mz,cur=a.tg,done=[];for(i=0;i<4&&cur;i++){done.push(cur);var to=[cur.x,1.1,cur.z];bolt(from,to,.07,g.col);puff(cur.x,1.1,cur.z,0,0,0,g.col,1.6,.15,.8);from=to;var c0=cur;hurtMob(cur,dmg*Math.pow(.78,i));cur=null;var bd=6;
-      ents.forEach(function(e){var d=Math.hypot(e.x-c0.x,e.z-c0.z);if(d<bd&&done.indexOf(e)<0&&(e.t!=='mimic'||e.aggro)&&sees(c0.x,c0.z,e.x,e.z)){bd=d;cur=e;}});}
-    lineHit(dir,Math.hypot(done[0].x-P.x,done[0].z-P.z),function(){});}
+  else if(g.kind==='arc'){ /* a tiny spark marks the spot; the sky does the rest */
+    SFX.arc();var tg=a.tg,l2=reach(dir,7)-.4,tx=tg?tg.x:P.x-Math.sin(dir)*l2,tz=tg?tg.z:P.z-Math.cos(dir)*l2;
+    bolt(mz,[tx,1.1+(tg&&tg.y||0),tz],.035,g.col);callStrike(tx,tz,tg,dmg,g.col);}
+}
+/* a portal opens over the target, then a huge bolt drops out of it */
+var STRIKE_AT=.24,STRIKE_END=.6;
+function callStrike(x,z,e,dmg,col){
+  var tx=tileOf(x),open=L.hall&&tx>=L.hall.x0&&tx<=L.hall.x1,h=SAVE.opt.view==='first'?(open?5.4:3.2):3.9;
+  var g=grp(x,h,z,world),sp=grp(0,0,0,g);
+  [[1.5,.1,col],[1.22,.07,0xffffff],[.95,.06,0x7040ff]].forEach(function(q){ring(q[0],q[1],q[2],0,0,0,sp,true).rotation.x=Math.PI/2;});
+  for(var i=0;i<9;i++){var a=i/9*6.283,s=spike(sp,[Math.cos(a)*1.5,0,Math.sin(a)*1.5],[Math.cos(a+.5)*2.1,0,Math.sin(a+.5)*2.1],.09,col);s.material=mat(col,true);}
+  var disc=cyl(1.45,1.45,.03,0x1a0a48,0,.05,0,g,24,true);glow(0x6a50ff,5.5,0,0,0,g,.6);g.scale.setScalar(.01);
+  L.strikes.push({g:g,sp:sp,x:x,z:z,h:h,e:e,dmg:dmg,col:col,t:0,hit:false,fl:0});
+}
+/* the big bolt: wide violet haze, blue sheath, white-hot core drawn over both */
+function boltLook(c,op,ro){var k='bl'+ro;if(!MATS[k]){MATS[k]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,fog:false});MATS[k].userData.ro=ro;}return MATS[k];}
+function hugeBolt(s){
+  var H1=boltLook(0x5a28ff,.3,2),H2=boltLook(0x2f6bff,.6,3),H3=boltLook(0xffffff,1,4);
+  var y=s.y||0,p=[s.x+(Math.random()-.5)*.6,s.h,s.z+(Math.random()-.5)*.6],n=6,i,q,k;
+  for(i=1;i<=n;i++){k=i/n;var j=i<n?1.5:0;q=[s.x+(Math.random()-.5)*j,s.h+(y+.1-s.h)*k,s.z+(Math.random()-.5)*j];
+    seg(p,q,1.25,0,.11,H1);seg(p,q,.66,0,.11,H2);seg(p,q,.27,0,.13,H3);
+    if(i<n&&Math.random()<.75){var a=Math.random()*6.283,r=1+Math.random()*1.4,m=[q[0]+Math.cos(a)*r*.5,q[1]-.5,q[2]+Math.sin(a)*r*.5];seg(q,m,.3,0,.1,H2);seg(q,m,.12,0,.1,H3);seg(m,[q[0]+Math.cos(a+.4)*r,Math.max(.1,q[1]-1.3),q[2]+Math.sin(a+.4)*r],.1,0,.1,H3);}
+    p=q;}
+}
+function updateStrikes(dt){
+  for(var i=L.strikes.length-1;i>=0;i--){var s=L.strikes[i];s.t+=dt;
+    if(!s.hit&&s.e&&s.e.hp>0){s.x=s.e.x;s.z=s.e.z;s.y=s.e.y||0;s.g.position.set(s.x,s.h,s.z);}
+    var k=s.t<STRIKE_AT?s.t/STRIKE_AT:s.t>STRIKE_END?Math.max(.01,1-(s.t-STRIKE_END)/.25):1;s.g.scale.setScalar(Math.max(.01,k));s.sp.rotation.y+=dt*9;
+    if(s.t>=STRIKE_AT&&s.t<STRIKE_END){s.fl-=dt;if(s.fl<=0){s.fl=.06;hugeBolt(s);light(s.x,2.4,s.z,0x5078ff,2.1);}}
+    if(!s.hit&&s.t>=STRIKE_AT){s.hit=true;strikeHit(s);}
+    if(s.t>STRIKE_END+.25){world.remove(s.g);L.strikes.splice(i,1);}
+  }
+}
+function strikeHit(s){
+  SFX.thunder();shake=Math.max(shake,.38*clamp(1.3-Math.hypot(s.x-P.x,s.z-P.z)/18,.2,1));
+  puff(s.x,(s.y||0)+.6,s.z,0,0,0,0x6a8cff,4.5,.3,.7);burst(s.x,(s.y||0)+.5,s.z,s.col,18,8);
+  for(var i=0;i<14;i++){var a=i/14*6.283;puff(s.x,.4,s.z,Math.cos(a)*9,.3,Math.sin(a)*9,s.col,1.2,.32,.7);}
+  var near=[];
+  ents.slice().forEach(function(e){if(e===s.e||e.t==='mimic'&&!e.aggro)return;var d=Math.hypot(e.x-s.x,e.z-s.z)-e.r;if(d<5.5&&sees(s.x,s.z,e.x,e.z))near.push([d,e]);});
+  if(s.e&&s.e.hp>0){if(!s.e.d.boss)s.e.stun=Math.max(s.e.stun,.5);hurtMob(s.e,s.dmg,.6);}
+  /* the ground strike catches anything close, then arcs jump on from there */
+  near.sort(function(p,q){return p[0]-q[0];}).slice(0,5).forEach(function(q){var e=q[1];if(e.hp<=0)return;bolt([s.x,1,s.z],[e.x,1.1+(e.y||0),e.z],.13,0x4f86ff);hurtMob(e,s.dmg*(q[0]<2.2?.6:.35),.4);});
+  L.barrels.slice().forEach(function(b){if(Math.hypot(b.x-s.x,b.z-s.z)<2.6)hitBarrel(b,99);});
 }
 function reach(dir,max){for(var d=.4;d<max;d+=.3)if(isWall(P.x-Math.sin(dir)*d,P.z-Math.cos(dir)*d))return d;return max;}
 function coneHit(dir,range,half,fn){
@@ -1899,7 +1938,7 @@ function step3d(dt){
   if(!L||!H){if(panelKind==='title')stepTitle(dt);else renderer.clear();return;}
   if(!paused){
     updatePlayer(dt);
-    if(!paused&&L&&!L.done){updateDoors(dt);updateMobs(dt);if(!paused){updateShots(dt);updateBots(dt);}}
+    if(!paused&&L&&!L.done){updateDoors(dt);updateMobs(dt);if(!paused){updateShots(dt);updateBots(dt);updateStrikes(dt);}}
     saveT+=dt;if(saveT>5){saveT=0;save();}
   }else mood.fight=false;
   if(!L)return;

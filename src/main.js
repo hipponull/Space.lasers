@@ -287,7 +287,7 @@ function step3d(dt){
   if(!L||!H){if(panelKind==='title')stepTitle(dt);else renderer.clear();return;}
   if(!paused){
     updatePlayer(dt);
-    if(!paused&&L&&!L.done){updateDoors(dt);updateMobs(dt);if(!paused){updateShots(dt);updateBots(dt);}}
+    if(!paused&&L&&!L.done){updateDoors(dt);updateMobs(dt);if(!paused){updateShots(dt);updateBots(dt);updateStrikes(dt);}}
     saveT+=dt;if(saveT>5){saveT=0;save();}
   }else mood.fight=false;
   if(!L)return;

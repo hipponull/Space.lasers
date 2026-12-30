@@ -21,7 +21,7 @@ var GUNS=[
  {id:'beam',n:'Beam Laser',lv:8,kind:'beam',dmg:8,cool:.08,range:16,heat:.026,col:0xff3060,d:'One long beam that cuts through them all'},
  {id:'freeze',n:'Freeze Ray',lv:10,kind:'frost',dmg:6,cool:.09,range:8,heat:.02,col:0x90e8ff,d:'Slows aliens, then freezes them solid'},
  {id:'rocket',n:'Rocket Launcher',lv:12,kind:'rocket',dmg:75,cool:.85,range:18,v:18,n2:1,spread:0,heat:.2,col:0xffa030,d:'Huge explosion'},
- {id:'arc',n:'Lightning Gun',lv:14,kind:'arc',dmg:26,cool:.2,range:10,heat:.055,col:0xb090ff,d:'Lightning that jumps between aliens'},
+ {id:'arc',n:'Lightning Gun',lv:14,kind:'arc',dmg:115,cool:.8,range:13,heat:.17,col:0x90a8ff,d:'Tags an alien, then a portal opens above and a giant bolt crashes down'},
  {id:'plasma',n:'Plasma Cannon',lv:17,kind:'bolt',dmg:58,cool:.42,range:17,v:17,n2:1,spread:0,heat:.1,col:0x60ff80,pierce:true,big:.42,d:'Big plasma balls that go through aliens'},
  {id:'star',n:'Star Cannon',lv:0,kind:'bolt',dmg:40,cool:.36,range:20,v:20,n2:5,spread:.9,heat:.09,col:0xfff0a0,home:true,big:.2,d:'Homing stars. Won from the Overmind'}
 ];
