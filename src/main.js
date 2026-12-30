@@ -115,6 +115,7 @@ function updateMobs(dt){
   var fight=false;
   ents.slice().forEach(function(e){
     if(e.hp<=0)return;
+    if(e.sucked){fight=true;return;}
     var d=e.d,m=e.md,dx=P.x-e.x,dz=P.z-e.z,dist=Math.hypot(dx,dz),vis=dist<17&&sees(e.x,e.z,P.x,P.z);
     e.cool-=dt;e.hit-=dt;e.chill=Math.max(0,e.chill-dt*.12);
     if(e.burn>0){e.burn-=dt;if(Math.random()<dt*14)puff(e.x+(Math.random()-.5)*e.r,.5+Math.random()*m.h*.5,e.z+(Math.random()-.5)*e.r,0,1.8,0,Math.random()<.5?0xff8a20:0xffd040,.8,.35,.6);hurtMob(e,e.burnD*dt,0,true);if(e.hp<=0)return;}
@@ -266,7 +267,7 @@ function updateHud(){
   $('#potn').textContent=H.meds;$('#spcI').textContent=C.e;
   $('#spc').style.setProperty('--cd',P.spcd>0?Math.round(P.spcd/P.spcdMax*360)+'deg':'0deg');
   $('#jet').style.setProperty('--fu',Math.round(P.fuel*360)+'deg');$('#jet').classList.toggle('low',P.fuel<.3);
-  var ht=gunHeat();$('#heatf').style.width=ht.v*100+'%';$('#gunbox').classList.toggle('hot',ht.lock);
+  var ht=gunHeat();$('#heatf').style.width=ht.v*100+'%';$('#gunbox').classList.toggle('hot',ht.lock);$('#gunbox').classList.toggle('ready',st&&holeReady());$('#rack').classList.toggle('ready',st&&holeReady());
 }
 var fv=new THREE.Vector3();
 function updateFloats(dt){
@@ -287,7 +288,7 @@ function step3d(dt){
   if(!L||!H){if(panelKind==='title')stepTitle(dt);else renderer.clear();return;}
   if(!paused){
     updatePlayer(dt);
-    if(!paused&&L&&!L.done){updateDoors(dt);updateMobs(dt);if(!paused){updateShots(dt);updateBots(dt);updateStrikes(dt);}}
+    if(!paused&&L&&!L.done){updateDoors(dt);updateMobs(dt);if(!paused){updateShots(dt);updateBots(dt);updateStrikes(dt);updateHole(dt);}}
     saveT+=dt;if(saveT>5){saveT=0;save();}
   }else mood.fight=false;
   if(!L)return;

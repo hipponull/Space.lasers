@@ -36,6 +36,7 @@ body.flying #hud,body.flying #floats{visibility:hidden}
 #gunbox img{display:block;width:100%;height:58px;object-fit:cover;border-radius:5px;margin-bottom:3px}
 #gunbox .bar{height:7px;margin-top:4px}#heatf{background:linear-gradient(90deg,#ffc040,#ff4020)!important}
 #gunbox.hot{border-color:#ff4020;animation:hot .4s infinite alternate}@keyframes hot{to{background:#6a1810}}
+#gunbox.ready,#rack.ready [data-g=hole]{border-color:#c070ff!important;animation:rdy .5s infinite alternate}@keyframes rdy{to{box-shadow:0 0 22px 6px #a040ff}}
 #rack{pointer-events:auto;position:absolute;right:calc(env(safe-area-inset-right) + 150px);bottom:calc(env(safe-area-inset-bottom) + 206px);display:grid;grid-template-columns:repeat(2,96px);gap:6px;padding:8px;border-radius:12px;background:rgba(6,16,30,.92);border:2px solid var(--gold)}
 #rack button{padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--inset);height:62px;touch-action:none}#rack img{display:block;width:100%;height:100%;object-fit:cover}#rack [aria-pressed=true]{border-color:var(--sun)}
 .pic{display:block;width:62px;height:62px;border-radius:8px;object-fit:cover}.pic.gun{width:92px;height:58px}.pic.huge{width:min(300px,80%);height:auto;margin:6px auto}.pic.mob{width:100%;height:auto;aspect-ratio:1}

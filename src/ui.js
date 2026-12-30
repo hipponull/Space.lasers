@@ -102,7 +102,7 @@ function upCost(g){return Math.round((60+g.lv*14)*Math.pow(1.42,H.up[g.id]||0));
 function panelBench(){
   openPanel('bench',xbtn('resume')+'<h2 class="h">Weapon bench</h2><p>You have <b>'+H.coins+'</b> credits. Each upgrade adds 15% power.</p>'+GUNS.map(function(g){
     var own=ownsGun(g,H),n=H.up[g.id]||0,c=upCost(g);
-    return faceRow(own?pic('gun',g.id):'🔒',g.n,own?'<i class="pips">'+'●'.repeat(n)+'○'.repeat(10-n)+'</i>':gunNote(g),!own?'':n>=10?'<span class="tagx">Maxed</span>':btn('upgun',c+' 💠','go sm','data-v="'+g.id+'"'+(H.coins<c?' disabled':'')));}).join(''));
+    return faceRow(own?pic('gun',g.id):'🔒',g.n,own?g.id==='hole'?'Already as strong as physics allows':'<i class="pips">'+'●'.repeat(n)+'○'.repeat(10-n)+'</i>':gunNote(g),!own||g.id==='hole'?'':n>=10?'<span class="tagx">Maxed</span>':btn('upgun',c+' 💠','go sm','data-v="'+g.id+'"'+(H.coins<c?' disabled':'')));}).join(''));
 }
 function lookRows(list,kind,cur){
   return list.filter(function(t){return !t.prize||H.own.indexOf(t.id)>=0;}).map(function(t){var own=!t.cost&&!t.prize||H.own.indexOf(t.id)>=0;
@@ -134,7 +134,7 @@ function panelNav(){
 }
 function redraw(fn){var s=card.scrollTop;save();updateHud();fn();card.scrollTop=s;}
 function panelNap(from){
-  openPanel('nap','<div class="animal">🛟</div><p class="big">Suit shut down</p><p class="mid2">'+esc(from||'Something')+' got the better of you. A rescue drone pulls you back to the airlock. You keep everything, and beaten aliens stay beaten.</p><div class="actions center">'+btn('wake','Get back up','go')+'</div>');
+  openPanel('nap','<div class="animal">🛟</div><p class="big">Suit shut down</p><p class="mid2">'+esc(from||'Something')+' got the better of you. A rescue drone pulls you back to the airlock. You keep everything, beaten aliens stay beaten, and bosses stay hurt.</p><div class="actions center">'+btn('wake','Get back up','go')+'</div>');
 }
 function panelJet(){openPanel('jet','<p class="kicker">Golden crate</p><div class="mid2">'+pic('jet','x').replace('class="pic','class="pic huge')+'</div><p class="big">Jetpack!</p><p class="mid2">Hold the 🔥 button to fly. It also lights by itself when you step off an edge. Fuel refills when you land. Look out for the great halls: the only way across is through the air.</p><div class="actions center">'+btn('resume','Let\'s fly','go')+'</div>');}
 function panelGun(g){SFX.level();openPanel('gun','<p class="kicker">Level '+H.level+'. New weapon!</p><div class="mid2">'+pic('gun',g.id).replace('class="pic','class="pic huge')+'</div><p class="big">'+g.n+'</p><p class="mid2">'+g.d+'.</p><div class="actions center">'+btn('resume','Let me at them','go')+'</div>');}
@@ -227,13 +227,13 @@ var acts={
   guns:function(){panelGuns();},
   log:function(){panelLog();},
   hold:function(b){pickGun(b.dataset.v);redraw(panelGuns);},
-  upgun:function(b){var g=byId(GUNS,b.dataset.v),c=upCost(g),n=H.up[g.id]||0;if(!ownsGun(g,H)||H.coins<c||n>=10)return;H.coins-=c;H.up[g.id]=n+1;SFX.chest();redraw(panelBench);},
+  upgun:function(b){var g=byId(GUNS,b.dataset.v),c=upCost(g),n=H.up[g.id]||0;if(!ownsGun(g,H)||g.id==='hole'||H.coins<c||n>=10)return;H.coins-=c;H.up[g.id]=n+1;SFX.chest();redraw(panelBench);},
   buy:function(b){var k=b.dataset.v,c=shopCost(k);if(H.coins<c||H[k]>=(k==='meds'?99:8))return;H.coins-=c;H[k]++;P.sh=maxSh();SFX.coin();redraw(panelMed);},
   recolor:function(b){H.color=+b.dataset.v;relook();redraw(panelLocker);},
   revisor:function(b){H.visor=+b.dataset.v;relook();redraw(panelLocker);},
   wear:function(b){H[b.dataset.k]=b.dataset.v;relook();redraw(panelLocker);},
   buylook:function(b){var t=byId(b.dataset.k==='helm'?HELMS:PACKS,b.dataset.v);if(H.coins<t.cost||H.own.indexOf(t.id)>=0)return;H.coins-=t.cost;H.own.push(t.id);SFX.coin();acts.wear(b);},
-  wake:function(){P.hp=maxHp();H.run={killed:L.killed,opened:L.opened,boom:L.boom,x:L.start.x,z:L.start.z,yaw:-Math.PI*.75,hp:maxHp(),seen:packSeen()};H.place='station';buildLevel();closePanel();save();},
+  wake:function(){P.hp=maxHp();H.run={killed:L.killed,opened:L.opened,boom:L.boom,x:L.start.x,z:L.start.z,yaw:-Math.PI*.75,hp:maxHp(),bh:bossLeft(),seen:packSeen()};H.place='station';buildLevel();closePanel();save();},
   sector:function(b){var f=Math.floor(+b.dataset.v);if(!(f>=1&&f<=H.deep)||f===H.sector)return;H.sector=f;H.nav=newSeed();H.dest=null;H.run=null;redraw(panelNav);},
   flyto:function(b){var d=offers(H.sector,H.nav)[+b.dataset.v];if(!d)return;d.big=H.jet&&!bossFor(H.sector);d.jp=!H.jet&&H.sector>1;H.dest=d;H.run=null;save();L.done=true;closePanel();startFlight();},
   cont:function(){if(!H.dest)return;closePanel();enter('station');},
