@@ -263,6 +263,7 @@ function updateHud(){
   /* the arrow points at the dock once clear, or at the last few aliens */
   var n=st?left():0,to=null;if(st){if(L.clear)to=L.dock;else if(n<=4){var bd=1e9;ents.forEach(function(e){if(e.t==='mimic'&&!e.aggro)return;var d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;to=e;}});}}
   $('#goalt').textContent=!st?'':L.clear?'Get to the shuttle':L.boss?'Defeat '+L.boss.d.n:'Aliens left: '+n;
+  var bb=$('#bossbar'),bo=st&&L.boss&&L.boss.aggro?L.boss:null;bb.hidden=!bo;if(bo){$('#bossf').style.width=clamp(bo.hp/bo.max*100,0,100)+'%';bb.classList.toggle('ready',holeReady());}
   var ar=$('#arrow');ar.style.display=to?'':'none';if(to)ar.style.transform='rotate('+(-angDiff(yawTo(to.x,to.z),P.yaw))+'rad)';
   $('#potn').textContent=H.meds;$('#spcI').textContent=C.e;
   $('#spc').style.setProperty('--cd',P.spcd>0?Math.round(P.spcd/P.spcdMax*360)+'deg':'0deg');
@@ -306,5 +307,5 @@ requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 /* for automated tests */
-if(/[?&]test\b/.test(location.search))window.__sl={step:step3d,get H(){return H;},get L(){return L;},get P(){return P;},get ents(){return ents;},get shots(){return shots;},get fly(){return fly;},get paused(){return paused;},SAVE:function(){return SAVE;},mid:mid,tileOf:tileOf,flood:flood,sees:sees,hurtMob:hurtMob,genStation:genStation,offers:offers,acts:acts,GUNS:GUNS,MOBS:MOBS,HELMS:HELMS,PACKS:PACKS,SUITS:SUITS,THEMES:THEMES,cleanSave:cleanSave,maxHp:maxHp,special:special,drink:drink,pickGun:pickGun,buildLevel:buildLevel,hold:function(v){atkHeld=v;},input:input,thumb:thumb,mobModel:mobModel,animateMob:animateMob,heroModel:heroModel,left:left,saveNow:save,info:function(){return renderer.info.render;},renderer:renderer};
+if(/[?&]test\b/.test(location.search))window.__sl={step:step3d,get H(){return H;},get L(){return L;},get P(){return P;},get ents(){return ents;},get shots(){return shots;},get fly(){return fly;},get paused(){return paused;},SAVE:function(){return SAVE;},mid:mid,tileOf:tileOf,flood:flood,sees:sees,hurtMob:hurtMob,genStation:genStation,offers:offers,acts:acts,GUNS:GUNS,MOBS:MOBS,HELMS:HELMS,PACKS:PACKS,SUITS:SUITS,THEMES:THEMES,cleanSave:cleanSave,maxHp:maxHp,special:special,drink:drink,pickGun:pickGun,buildLevel:buildLevel,hold:function(v){atkHeld=v;},input:input,thumb:thumb,mobModel:mobModel,animateMob:animateMob,yell:yell,heroModel:heroModel,left:left,saveNow:save,info:function(){return renderer.info.render;},renderer:renderer};
 })();

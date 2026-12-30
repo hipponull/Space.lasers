@@ -82,7 +82,23 @@ function beep(f,d,dur,type,vol,to){
   if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
 }
 var limT={};function lim(k,s,f){var n=performance.now()/1000;if(n-(limT[k]||0)<s)return;limT[k]=n;f();}
+/* a movie-stuntman yell: a buzzing voice through "aah" shaped filters. The pitch leaps up, cracks, then tumbles away.
+   p scales the pitch (big aliens low, little ones high), len is seconds */
+function yell(ac,out,t,p,len,vol){
+  var o=ac.createOscillator(),o2=ac.createOscillator(),vib=ac.createOscillator(),vg=ac.createGain(),src=ac.createGain(),env=ac.createGain();
+  o.type=o2.type='sawtooth';o2.detune.value=14;
+  var pts=[[0,430],[.07,760],[.16,1010],[.3,930],[.4,1060],[.52,820],[.7,600],[.86,420],[1,270]];
+  [o,o2].forEach(function(q){pts.forEach(function(v,i){q.frequency[i?'exponentialRampToValueAtTime':'setValueAtTime'](v[1]*p,t+v[0]*len);});q.connect(src);});
+  vib.frequency.value=13;vg.gain.setValueAtTime(8*p,t);vg.gain.linearRampToValueAtTime(75*p,t+len*.6);vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
+  /* the mouth: opens from "uh" to "AAH" and closes to "oh" */
+  var k=Math.pow(p,.45);
+  [[620,980,560,6,1],[1080,1500,860,8,.75],[2500,2900,2300,9,.4],[3500,3800,3300,10,.18]].forEach(function(f){var b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.Q.value=f[3];
+    b.frequency.setValueAtTime(f[0]*k,t);b.frequency.linearRampToValueAtTime(f[1]*k,t+len*.18);b.frequency.setValueAtTime(f[1]*k,t+len*.45);b.frequency.linearRampToValueAtTime(f[2]*k,t+len);g.gain.value=f[4]*2.6;src.connect(b);b.connect(g);g.connect(env);});
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(vol,t+.035);env.gain.setValueAtTime(vol,t+len*.5);env.gain.exponentialRampToValueAtTime(.0008,t+len);env.connect(out);
+  [o,o2,vib].forEach(function(q){q.start(t);q.stop(t+len+.05);});
+}
 var SFX={
+  scream:function(boss){if(!AC||!SAVE.opt.sfx)return;if(boss)yell(AC,sfxBus,AC.currentTime,.58,1.9,.5);else lim('scream',.18,function(){yell(AC,sfxBus,AC.currentTime,1+Math.random()*.45,.85+Math.random()*.25,.26);});},
   swing:function(){if(AC&&SAVE.opt.sfx)hiss(sfxBus,AC.currentTime,.12,.18,1500);},
   zap:function(){beep(1500,0,.16,'square',.05,280);beep(2100,0,.08,'sine',.05,500);},
   bonk:function(){beep(260,0,.14,'triangle',.25,90);},

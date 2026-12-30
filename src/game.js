@@ -329,10 +329,10 @@ function growMob(e,dt){
   if(b>=1&&!e.full){e.full=true;if(Math.hypot(e.x-P.x,e.z-P.z)<16){SFX.roar();floatText(e.x,e.md.h+.4,e.z,'Full size!','#9dff60');}}
 }
 function spawn(t,x,z,i){
-  var d=MOBS[t],md=mobModel(t),s=mobScale()*(H.dest.k==='distress'?1.12:1)*(d.boss?1.17:2);
+  var d=MOBS[t],md=mobModel(t),s=mobScale()*(H.dest.k==='distress'?1.12:1)*(d.boss?3.6:2);
   if(H.sector>FINAL&&d.boss)d=Object.assign({},d,{n:d.n.replace('The ','The Elder ')});
-  md.g.position.set(x,0,z);world.add(md.g);var bar=glowBar();bar.position.y=md.h+.3;if(d.boss)bar.scale.setScalar(1.6);md.g.add(bar);
-  var e={i:i,t:t,d:d,md:md,x:x,z:z,hx:x,hz:z,hp:d.hp*s,max:d.hp*s,px:x,pz:z,bar:bar,cool:1,wind:0,stun:0,hit:0,burn:0,burnD:0,chill:0,aggro:i<0,yaw:Math.random()*6.28,ph:Math.random()*6,r:d.r,brood:3,kids:0,pat:0,pow:d.boss?.95:1.45};
+  md.g.position.set(x,0,z);world.add(md.g);var bar=glowBar();bar.position.y=md.h+.3;if(d.boss){bar.scale.setScalar(1.6);bar.userData.off=true;bar.children.forEach(function(q){q.visible=false;});}md.g.add(bar);
+  var e={i:i,t:t,d:d,md:md,x:x,z:z,hx:x,hz:z,hp:d.hp*s,max:d.hp*s,px:x,pz:z,bar:bar,cool:1,wind:0,stun:0,hit:0,burn:0,burnD:0,chill:0,aggro:i<0,yaw:Math.random()*6.28,ph:Math.random()*6,r:d.r,brood:3,kids:0,pat:0,pow:d.boss?1.2:1.45};
   if(d.grow){e.hp0=e.max;e.h0=md.h;e.big=0;growMob(e,0);}
   ents.push(e);if(d.boss)L.boss=e;return e;
 }
@@ -401,7 +401,7 @@ function hurtMob(e,dmg,push,soft){
   if(push&&!e.d.boss&&!e.d.still){var d=Math.hypot(e.x-P.x,e.z-P.z)||1;moveBy(e,(e.x-P.x)/d*push,(e.z-P.z)/d*push,.5);}
   e.bar.visible=true;e.bar.userData.fg.scale.x=1.22*Math.max(0,e.hp/e.max);
   if(e.hp<=0)defeat(e);
-  else if(e.d.boss&&!L.holeTold&&e.hp<=e.max*.5&&ownsGun(byId(GUNS,'hole'),H)){L.holeTold=true;SFX.level();toast(e.d.n+' is weak enough for the Black Hole Gun!');}
+  else if(e.d.boss&&!L.holeTold&&e.hp<=e.max*HOLE_AT&&ownsGun(byId(GUNS,'hole'),H)){L.holeTold=true;SFX.level();toast(e.d.n+' is weak enough for the Black Hole Gun!');}
 }
 function checkMimic(e){if(e.t==='mimic'){toast('That crate has legs!');SFX.roar();}}
 function defeat(e){
@@ -488,12 +488,12 @@ function strikeHit(s){
   near.sort(function(p,q){return p[0]-q[0];}).slice(0,5).forEach(function(q){var e=q[1];if(e.hp<=0)return;bolt([s.x,1,s.z],[e.x,1.1+(e.y||0),e.z],.13,0x4f86ff);hurtMob(e,s.dmg*(q[0]<2.2?.6:.35),.4);});
   L.barrels.slice().forEach(function(b){if(Math.hypot(b.x-s.x,b.z-s.z)<2.6)hitBarrel(b,99);});
 }
-/* ---------- black hole: bosses only, once they are down to half health ---------- */
-function holeReady(){return !!(L.boss&&!L.hole&&L.boss.hp<=L.boss.max*.5&&ownsGun(byId(GUNS,'hole'),H));}
+/* ---------- black hole: bosses only, once a quarter of their health is gone ---------- */
+function holeReady(){return !!(L.boss&&!L.hole&&L.boss.hp<=L.boss.max*HOLE_AT&&ownsGun(byId(GUNS,'hole'),H));}
 function fireHole(g){
   var b=L.boss;if(L.hole)return;
   if(!b){SFX.dry();toast('The Black Hole Gun is saved for big bosses. There is one every third sector.');return;}
-  if(b.hp>b.max*.5){SFX.dry();toast(b.d.n+' is still too strong. Get it down to half health first.');return;}
+  if(b.hp>b.max*HOLE_AT){SFX.dry();toast(b.d.n+' is still too strong. Shoot its health bar down to the purple mark first.');return;}
   if(Math.hypot(b.x-P.x,b.z-P.z)>g.range||!sees(P.x,P.z,b.x,b.z)){SFX.dry();toast('Get '+b.d.n+' in sight first.');return;}
   var dir=yawTo(b.x,b.z);P.face=dir;P.faceT=.8;if(SAVE.opt.view==='first'){P.aim=dir;P.aimT=.4;}
   P.recoil=1.6;shake=.2;SFX.plasma();SFX.hole();
@@ -528,7 +528,8 @@ function updateHole(dt){
   for(var i=0;i<2;i++){var pa=Math.random()*6.283,pr=2.5+Math.random()*3.5;if(end<0)puff(h.x+Math.cos(pa)*pr,h.y+(Math.random()-.5)*3,h.z+Math.sin(pa)*pr,-Math.cos(pa)*pr*2-Math.sin(pa)*4,0,-Math.sin(pa)*pr*2+Math.cos(pa)*4,Math.random()<.5?0xff9a40:0xa050ff,.7,.42,.7);}
   for(i=shots.length-1;i>=0;i--){var q=shots[i];if(!q.mine&&Math.hypot(q.x-h.x,q.z-h.z)<9){world.remove(q.g);shots.splice(i,1);}}
   if(t>HOLE_OPEN*.5)h.caught.slice().forEach(function(c){
-    c.t+=dt;var k=Math.min(1,c.t/c.at),pull=k*k,r=c.r*(1-pull),o=c.e.md.g,f=Math.max(.02,1-Math.pow(k,3));
+    c.t+=dt;var k=Math.min(1,c.t/c.at),pull=k*k;if(!c.yelled&&c.t>(c.e.d.boss?c.at-1.75:.1+c.r*.05)){c.yelled=true;SFX.scream(c.e.d.boss);}
+    var r=c.r*(1-pull),o=c.e.md.g,f=Math.max(.02,1-Math.pow(k,3));
     var a=c.a+pull*(c.e.d.boss?9:6),sh=c.e.d.boss&&k<.45?Math.sin(c.t*38)*.07:0;
     c.e.x=h.x+Math.cos(a)*r+sh;c.e.z=h.z+Math.sin(a)*r;var y=c.y+(h.y-c.y)*pull-c.e.md.h*.5*pull*f;
     o.visible=true;o.position.set(c.e.x,y,c.e.z);o.scale.set(c.s*f,c.s*f*(1+pull*.9),c.s*f);o.rotation.z=pull*4;o.rotation.y+=dt*(1+pull*16);

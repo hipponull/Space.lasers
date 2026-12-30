@@ -2,6 +2,7 @@
 var VERSION='__VERSION__';
 var SKEY='spacelasers-save-v1';
 var T=4, WH=3.4;                       /* tile size, wall height */
+var HOLE_AT=.75;                       /* boss health at which the black hole can take it */
 var FINAL=12;                          /* sector of the last boss */
 
 var SUITS=[
@@ -24,7 +25,7 @@ var GUNS=[
  {id:'arc',n:'Lightning Gun',lv:14,kind:'arc',dmg:115,cool:.8,range:13,heat:.17,col:0x90a8ff,d:'Tags an alien, then a portal opens above and a giant bolt crashes down'},
  {id:'plasma',n:'Plasma Cannon',lv:17,kind:'bolt',dmg:58,cool:.42,range:17,v:17,n2:1,spread:0,heat:.1,col:0x60ff80,pierce:true,big:.42,d:'Big plasma balls that go through aliens'},
  {id:'star',n:'Star Cannon',lv:0,kind:'bolt',dmg:40,cool:.36,range:20,v:20,n2:5,spread:.9,heat:.09,col:0xfff0a0,home:true,big:.2,d:'Homing stars. Won from the Overmind'},
- {id:'hole',n:'Black Hole Gun',lv:9,kind:'hole',dmg:0,cool:1.6,range:20,heat:0,col:0xb050ff,d:'For big bosses only. Get one down to half health, then swallow it whole'}
+ {id:'hole',n:'Black Hole Gun',lv:3,kind:'hole',dmg:0,cool:1.6,range:20,heat:0,col:0xb050ff,d:'For big bosses only. Knock off a quarter of its health, then swallow it whole'}
 ];
 
 var COLORS=[0xe8edf4,0xe0483c,0xf08a28,0xf0c030,0x3fb860,0x28a8c8,0x3f68e0,0x8a50e0,0xe85aa8,0x343a48];
