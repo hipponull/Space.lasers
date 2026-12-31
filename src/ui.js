@@ -43,8 +43,8 @@ function checkOffline(){
   if(!('serviceWorker' in navigator)||!window.caches||location.protocol.indexOf('http')!==0)return;
   function say(t){offlineNote=t;var el=$('#offl');if(el)el.textContent=t;}
   if(!offlineNote)say('Saving for offline play...');
-  navigator.serviceWorker.ready.then(function(){return caches.open('spacelasers-'+VERSION);}).then(function(c){
-    return Promise.all(['./','index.html'].map(function(f){return c.match(f).then(function(m){return m||c.add(f);});}));
+  navigator.serviceWorker.ready.then(function(){return caches.open('spacelasers-app');}).then(function(c){
+    return Promise.all(['index.html'].map(function(f){return c.match(f).then(function(m){return m||c.add(f);});}));
   }).then(function(){say('✓ Ready to play offline');}).catch(function(){say('Not saved for offline yet. Open once with a connection.');});
 }
 var NAMES=['Ace','Blaze','Comet','Dash','Echo','Flint','Gemma','Hawk','Indigo','Jett','Kai','Luna','Milo','Nova','Orbit','Piper','Quinn','Rocket','Skye','Turbo','Vega','Zara'];
@@ -252,17 +252,29 @@ var acts={
     pending.forEach(function(h){var i=SAVE.heroes.findIndex(function(x){return x.id===h.id;});if(i>=0)SAVE.heroes[i]=h;else SAVE.heroes.push(h);});
     SAVE.heroes=SAVE.heroes.slice(0,200);var n=pending.length;pending=null;H=null;L=null;save();panelTitle();toast('Loaded '+n+(n>1?' heroes':' hero'));
   },
-  update:function(b){b.textContent='Checking...';checkUpdate(function(r){b.textContent=r==='new'?'New version found':r==='same'?'You are up to date':'Offline, try later';});},
-  updatenow:function(){save();location.reload();}
+  update:function(b){b.textContent='Checking...';checkUpdate(function(r){b.textContent=r==='new'?'New version found':r==='same'?'You are up to date':r==='wait'?'Nearly ready, try in a few minutes':'Offline, try later';});},
+  updatenow:function(){save();if(updV)location.replace(location.pathname+'?v='+encodeURIComponent(updV));else location.reload();}
 };
 card.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return;var f=acts[b.dataset.act];if(f){audio();f(b);}});
 card.addEventListener('input',function(e){if(e.target.id==='nm'&&draft)draft.name=e.target.value;});
 
 /* ---------- updates: compare with version.json on GitHub Pages ---------- */
+/* GitHub can go on serving the old page for some minutes after a release, though version.json is already new.
+   So fetch the new page first, make sure it really is the new one and keep it. Only then offer it. */
+var updV='';
 function checkUpdate(cb){
-  if(location.protocol.indexOf('http')!==0){if(cb)cb('off');return;}
+  function say(r){if(cb)cb(r);}
+  if(location.protocol.indexOf('http')!==0){say('off');return;}
   fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-    var fresh=j&&j.v&&j.v!==VERSION;if(fresh)$('#upd').hidden=false;if(cb)cb(fresh?'new':'same');
-  }).catch(function(){if(cb)cb('off');});
+    var v=j&&String(j.v||'');
+    if(!v||v<=VERSION){$('#upd').hidden=true;say('same');return;}
+    if(v===updV){$('#upd').hidden=false;say('new');return;}
+    return fetch('index.html?v='+encodeURIComponent(v),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+      if(t.indexOf("var VERSION='"+v+"'")<0){say('wait');return;}
+      function ready(){updV=v;$('#upd').hidden=false;say('new');}
+      if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller){ready();return;}
+      return caches.open('spacelasers-app').then(function(c){return c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));}).then(ready);
+    });
+  }).catch(function(){say('off');});
 }
 $('#upd').addEventListener('click',acts.updatenow);

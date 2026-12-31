@@ -303,8 +303,9 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){rele
 setInterval(checkUpdate,300000);
 
 resize();showMute();showBoxes();panelTitle();$('#loading').hidden=true;checkUpdate();
+if(/^\?v=/.test(location.search)&&history.replaceState)history.replaceState(null,'',location.pathname); /* tidy up after an update */
 requestAnimationFrame(frame);
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){return r.update();}).catch(function(){});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 /* for automated tests */
 if(/[?&]test\b/.test(location.search))window.__sl={step:step3d,get H(){return H;},get L(){return L;},get P(){return P;},get ents(){return ents;},get shots(){return shots;},get fly(){return fly;},get paused(){return paused;},SAVE:function(){return SAVE;},mid:mid,tileOf:tileOf,flood:flood,sees:sees,hurtMob:hurtMob,genStation:genStation,offers:offers,acts:acts,GUNS:GUNS,MOBS:MOBS,HELMS:HELMS,PACKS:PACKS,SUITS:SUITS,THEMES:THEMES,cleanSave:cleanSave,maxHp:maxHp,special:special,drink:drink,pickGun:pickGun,buildLevel:buildLevel,hold:function(v){atkHeld=v;},input:input,thumb:thumb,mobModel:mobModel,animateMob:animateMob,yell:yell,heroModel:heroModel,left:left,saveNow:save,info:function(){return renderer.info.render;},renderer:renderer};
