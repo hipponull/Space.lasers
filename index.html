@@ -189,7 +189,7 @@ body.mini #toast{top:calc(env(safe-area-inset-top) + 64px);font-size:14px;paddin
 'use strict';
 if(!window.THREE){document.getElementById('loading').textContent='The 3D engine could not load. Reload the page.';return;}
 /* ---------- data ---------- */
-var VERSION='2026.12.31-c';
+var VERSION='2026.12.31-d';
 var SKEY='spacelasers-save-v1';
 var T=4, WH=3.4;                       /* tile size, wall height */
 var HOLE_AT=.75;                       /* boss health at which the black hole can take it */
@@ -810,7 +810,7 @@ function cleanHero(h){
 }
 function cleanSave(raw){
   var s=defSave();if(!raw||!Array.isArray(raw.heroes))return s;
-  s.heroes=raw.heroes.map(cleanHero).filter(Boolean).slice(0,30);
+  s.heroes=raw.heroes.map(cleanHero).filter(Boolean).slice(0,200);
   var o=raw.opt||{};s.opt.music=int(o.music,2,0,3);s.opt.sfx=o.sfx!==false;s.opt.mini=o.mini===true;s.opt.ministat=o.ministat===true;s.opt.map=int(o.map,1,0,2);s.opt.mprev=int(o.mprev,2,1,3);s.opt.view=o.view==='first'?'first':'third';
   s.cur=raw.cur||null;return s;
 }
@@ -1411,6 +1411,12 @@ function floatText(x,y,z,txt,color){
 
 function heroLine(h){return (h.won?'Galaxy hero · ':'')+'Level '+h.level+' '+byId(SUITS,h.suit).n+' · sector '+h.sector;}
 function dot(h){return '<div class="face"><i class="hel" style="background:'+hexs(h.color)+'"><i style="background:'+hexs(h.visor)+'"></i></i></div>';}
+/* deleting always asks first */
+function panelDelete(id){
+  var h=SAVE.heroes.filter(function(x){return x.id===id;})[0];if(!h){panelTitle();return;}
+  openPanel('delete','<h2 class="h">Are you sure?</h2><div class="trow">'+dot(h)+'<div class="grow"><b>'+esc(h.name)+'</b><span>'+heroLine(h)+'</span></div></div><p>'+esc(h.name)+' and everything they have earned will be gone for good.</p>'+
+    '<div class="actions">'+btn('delyes','Yes, delete','chip','data-id="'+h.id+'"')+btn('title','No, keep '+esc(h.name),'go')+'</div>');
+}
 function panelTitle(){
   stopPreview();
   var list=SAVE.heroes.slice().sort(function(a,b){return b.played-a.played;}).map(function(h){
@@ -1594,7 +1600,8 @@ function showRack(on){var r=$('#rack');r.hidden=!on;if(on)r.innerHTML=myGuns().m
 function relook(){scene.remove(P.model.g);setupHero();}
 var acts={
   play:function(b){var h=SAVE.heroes.filter(function(x){return x.id===b.dataset.id;})[0];if(h)startHero(h);},
-  del:function(b){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Delete?';return;}SAVE.heroes=SAVE.heroes.filter(function(x){return x.id!==b.dataset.id;});H=null;L=null;save();panelTitle();},
+  del:function(b){panelDelete(b.dataset.id);},
+  delyes:function(b){SAVE.heroes=SAVE.heroes.filter(function(x){return x.id!==b.dataset.id;});if(SAVE.cur===b.dataset.id)SAVE.cur=null;H=null;L=null;save();panelTitle();},
   'new':function(){audio();draft={id:newId(),name:randomName(),suit:'trooper',color:COLORS[0],visor:VISORS[0],helm:'std',pack:'jet'};panelCreate();},
   title:function(){H=null;L=null;panelTitle();},
   quit:function(){save();H=null;L=null;panelTitle();},
@@ -1604,7 +1611,7 @@ var acts={
   color:function(b){draft.color=+b.dataset.v;panelCreate();},
   visor:function(b){draft.visor=+b.dataset.v;panelCreate();},
   create:function(){
-    if(SAVE.heroes.length>=30){toast('That is a lot of heroes! Delete one first.');return;}
+    if(SAVE.heroes.length>=200){toast('That is a lot of heroes! Delete one first.');return;}
     var h=cleanHero({id:draft.id,name:draft.name.trim()||randomName(),suit:draft.suit,color:draft.color,visor:draft.visor,meds:2,sector:1,nav:newSeed()});
     /* straight into the action: the first flight starts by itself */
     SAVE.heroes.push(h);h.dest=offers(1,h.nav)[0];H=h;SAVE.cur=h.id;audio();stopPreview();P.hp=0;closePanel();save();startFlight();
@@ -1634,7 +1641,7 @@ var acts={
   'import':function(b){importSave(b);},
   doimport:function(){
     pending.forEach(function(h){var i=SAVE.heroes.findIndex(function(x){return x.id===h.id;});if(i>=0)SAVE.heroes[i]=h;else SAVE.heroes.push(h);});
-    SAVE.heroes=SAVE.heroes.slice(0,30);var n=pending.length;pending=null;H=null;L=null;save();panelTitle();toast('Loaded '+n+(n>1?' heroes':' hero'));
+    SAVE.heroes=SAVE.heroes.slice(0,200);var n=pending.length;pending=null;H=null;L=null;save();panelTitle();toast('Loaded '+n+(n>1?' heroes':' hero'));
   },
   update:function(b){b.textContent='Checking...';checkUpdate(function(r){b.textContent=r==='new'?'New version found':r==='same'?'You are up to date':'Offline, try later';});},
   updatenow:function(){save();location.reload();}
@@ -1770,7 +1777,7 @@ $('#bUse').addEventListener('click',function(){if(!paused&&L.spot){audio();L.spo
 $('#gunbox').addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(!paused){audio();showRack($('#rack').hidden);}});
 $('#rack').addEventListener('pointerdown',function(e){var b=e.target.closest('[data-g]');if(!b||paused)return;e.preventDefault();audio();pickGun(b.dataset.g);showRack(false);});
 $('#fly').addEventListener('click',function(){if(fly&&fly.t>.6)fly.t=fly.dur;});
-$('#bMenu').addEventListener('click',function(){if(!paused){audio();save();panelMenu();}});
+$('#bMenu').addEventListener('click',function(){if(!paused&&L){audio();save();panelMenu();}});
 $('#bMute').addEventListener('click',function(){toggleMusic();});
 $('#bView').addEventListener('click',function(){if(!paused)setView(SAVE.opt.view==='first'?'third':'first');});
 $('#map').addEventListener('click',tapMap);

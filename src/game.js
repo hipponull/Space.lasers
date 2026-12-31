@@ -23,7 +23,7 @@ function cleanHero(h){
 }
 function cleanSave(raw){
   var s=defSave();if(!raw||!Array.isArray(raw.heroes))return s;
-  s.heroes=raw.heroes.map(cleanHero).filter(Boolean).slice(0,30);
+  s.heroes=raw.heroes.map(cleanHero).filter(Boolean).slice(0,200);
   var o=raw.opt||{};s.opt.music=int(o.music,2,0,3);s.opt.sfx=o.sfx!==false;s.opt.mini=o.mini===true;s.opt.ministat=o.ministat===true;s.opt.map=int(o.map,1,0,2);s.opt.mprev=int(o.mprev,2,1,3);s.opt.view=o.view==='first'?'first':'third';
   s.cur=raw.cur||null;return s;
 }

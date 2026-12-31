@@ -40,7 +40,7 @@ $('#bUse').addEventListener('click',function(){if(!paused&&L.spot){audio();L.spo
 $('#gunbox').addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(!paused){audio();showRack($('#rack').hidden);}});
 $('#rack').addEventListener('pointerdown',function(e){var b=e.target.closest('[data-g]');if(!b||paused)return;e.preventDefault();audio();pickGun(b.dataset.g);showRack(false);});
 $('#fly').addEventListener('click',function(){if(fly&&fly.t>.6)fly.t=fly.dur;});
-$('#bMenu').addEventListener('click',function(){if(!paused){audio();save();panelMenu();}});
+$('#bMenu').addEventListener('click',function(){if(!paused&&L){audio();save();panelMenu();}});
 $('#bMute').addEventListener('click',function(){toggleMusic();});
 $('#bView').addEventListener('click',function(){if(!paused)setView(SAVE.opt.view==='first'?'third':'first');});
 $('#map').addEventListener('click',tapMap);
